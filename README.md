@@ -40,14 +40,18 @@
 | 敏感信息泄露 | 🟡 中危 | 用户登录 | `UserController.java` |
 | 任意文件上传 | 🔴 高危 | 图书封面上传 | `FileController.java` |
 
-## 🌿 分支说明
+## 🌿 代码组织说明
 
-| 分支 | 说明 |
-|-----|------|
-| `main` | 修复后的安全版本（所有漏洞已修复） |
-| `vulnerable` | 原始漏洞版本（含完整 4 个漏洞场景，建议从此分支开始复现学习） |
+本项目**不区分分支**。每个漏洞文件中，漏洞代码在上方直接运行，修复代码用 `//` 或 `/* */` 注释写在紧挨着的下方，形成一一对照。打开一个文件就能看到"漏洞长什么样、改哪几行能堵住"。
 
-> 推荐学习路径：先切 `vulnerable` 分支复现漏洞 → 再对比 `main` 分支的修复 diff
+| 漏洞 | 文件 | 上方：漏洞代码（运行中） | 下方：修复代码（注释中） |
+|-----|------|---------|---------|
+| SQL 注入 | `BookMapper.java` | `searchBooksVuln()`：`${}` 直接拼接 | `searchBooksSafe()`：`#{}` 预编译 |
+| 水平越权 | `BorrowRecordController.java` | `/records`、`/record/{id}`、`/add`：信任前端参数 | 每个方法下方注释的 Session 身份校验 / Owner 归属校验版 |
+| 敏感信息泄露 | `UserController.java` | `/login`：直接返回含密码的 User | 下方注释的 UserDTO 脱敏版 |
+| 任意文件上传 | `FileController.java` | `/upload`：原始文件名 + Web 目录 | 下方注释的白名单 + Magic Number + UUID + 目录隔离版 |
+
+> 推荐学习路径：先运行上方漏洞代码、用 Burp 复现 → 再读紧挨着的注释修复代码，理解修复原理。
 
 ## 🚀 快速开始
 
